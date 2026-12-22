@@ -1,0 +1,39 @@
+# .NET build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+[Tt]est[Rr]esults/
+[Ll]ogs/
+[Ll]og/
+
+# Visual Studio and IDE files
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.csproj.user
+*.DotSettings.user
+_ReSharper*/
+
+# Node.js and Angular output
+node_modules/
+bower_components/
+dist/
+.angular/
+coverage/
+.npm/
+.yarn/
+.pnp.*
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
