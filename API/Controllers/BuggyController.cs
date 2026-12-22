@@ -1,8 +1,10 @@
+using System;
+using API.DTOs;
+using Core.Entities;
+using Microsoft.AspNetCore.Mvc;
 
 namespace API.Controllers;
 
-[ApiController]
-[Route("api/[controller]")]
 public class BuggyController : BaseApiController
 {
     [HttpGet("unauthorized")]
@@ -14,29 +16,23 @@ public class BuggyController : BaseApiController
     [HttpGet("badrequest")]
     public IActionResult GetBadRequest()
     {
-        return BadRequest("This is a bad request.");
+        return BadRequest("This is not a good request");
     }
 
     [HttpGet("notfound")]
     public IActionResult GetNotFound()
     {
-        return NotFound("This resource was not found.");
+        return NotFound();
     }
-
-    [HttpGet("forbidden")]
-    public IActionResult GetForbidden()
-    {
-        return Forbid();
-    }
-
 
     [HttpGet("internalerror")]
     public IActionResult GetInternalError()
     {
         throw new Exception("This is a test exception");
     }
+    
     [HttpPost("validationerror")]
-    public IActionResult Getvalidationerror(CreateProductDto product)
+    public IActionResult GetValidationError(CreateProductDto product)
     {
         return Ok();
     }

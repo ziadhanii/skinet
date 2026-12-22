@@ -7,22 +7,28 @@ namespace Infrastructure.Data;
 
 public class ProductRepository(StoreContext context) : IProductRepository
 {
-
-    public void AddProduct(Product product)
+    public async Task<IReadOnlyList<Product>> GetProductsAsync(string? brand, string? type, string? sort)
     {
-        context.Products.Add(product);
-    }
+        var query = context.Products.AsQueryable();
 
-    public void DeleteProduct(Product product)
-    {
-        context.Products.Remove(product);
-    }
+        if (!string.IsNullOrWhiteSpace(brand))
+        {
+            query = query.Where(p => p.Brand == brand);
+        }
 
-    public async Task<IReadOnlyList<string>> GetBrandsAsync()
-    {
-        return await context.Products.Select(x => x.Brand)
-        .Distinct()
-        .ToListAsync();
+        if (!string.IsNullOrWhiteSpace(type))
+        {
+            query = query.Where(p => p.Type == type);
+        }
+
+        query = sort switch
+        {
+            "priceAsc" => query.OrderBy(p => p.Price),
+            "priceDesc" => query.OrderByDescending(p => p.Price),
+            _ => query.OrderBy(p => p.Name)
+        };
+
+        return await query.ToListAsync();
     }
 
     public async Task<Product?> GetProductByIdAsync(int id)
@@ -30,27 +36,24 @@ public class ProductRepository(StoreContext context) : IProductRepository
         return await context.Products.FindAsync(id);
     }
 
-    public async Task<IReadOnlyList<Product>> GetProductsAsync(string? brand, string? type, string? sort)
+    public void AddProduct(Product product)
     {
-        var query = context.Products.AsQueryable();
-        if (!string.IsNullOrWhiteSpace(brand))
-            query = query.Where(x => x.Brand == brand);
-        if (!string.IsNullOrWhiteSpace(type))
-            query = query.Where(x => x.Type == type);
-            query = sort switch
-            {
-                "priceAsc" => query.OrderBy(x => x.Price),
-                "priceDes" => query.OrderByDescending(x => x.Price),
-                _ => query.OrderBy(x => x.Name)
-            };
-        return await query.ToListAsync();
+        context.Products.Add(product);
     }
 
-    public async Task<IReadOnlyList<string>> GetTypesAsync()
+    public void UpdateProduct(Product product)
     {
-        return await context.Products.Select(x => x.Type)
-       .Distinct()
-       .ToListAsync();
+        context.Entry(product).State = EntityState.Modified;
+    }
+
+    public void DeleteProduct(Product product)
+    {
+        context.Products.Remove(product);
+    }
+
+    public async Task<bool> SaveChangesAsync()
+    {
+        return await context.SaveChangesAsync() > 0;
     }
 
     public bool ProductExists(int id)
@@ -58,13 +61,17 @@ public class ProductRepository(StoreContext context) : IProductRepository
         return context.Products.Any(x => x.Id == id);
     }
 
-    public async Task<bool> SaveChangesAsync()
+    public async Task<IReadOnlyList<string>> GetBrandsAsync()
     {
-        return await context.SaveChangesAsync() > 0; // because method return int , must be over 0
+        return await context.Products.Select(p => p.Brand)
+            .Distinct()
+            .ToListAsync();
     }
 
-    public void UpdateProduct(Product product)
+    public async Task<IReadOnlyList<string>> GetTypesAsync()
     {
-        context.Entry(product).State = EntityState.Modified;
+        return await context.Products.Select(p => p.Type)
+            .Distinct()
+            .ToListAsync();
     }
 }

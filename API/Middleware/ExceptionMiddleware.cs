@@ -1,3 +1,8 @@
+using System;
+using System.Net;
+using System.Text.Json;
+using API.Errors;
+
 namespace API.Middleware;
 
 public class ExceptionMiddleware(IHostEnvironment env, RequestDelegate next)
@@ -8,26 +13,25 @@ public class ExceptionMiddleware(IHostEnvironment env, RequestDelegate next)
         {
             await next(context);
         }
-        catch (Exception ex)
+        catch (Exception e)
         {
-            await HandleExceptionAsync(context, ex, env);
+            await HandleExceptionAsync(context, e, env);
         }
     }
 
-    private static Task HandleExceptionAsync(HttpContext context, Exception ex, IHostEnvironment env)
+    private static Task HandleExceptionAsync(HttpContext context, Exception e, IHostEnvironment env)
     {
-
         context.Response.ContentType = "application/json";
         context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
-        var response = env.IsDevelopment()
 
-        ? new ApiErrorResponse(context.Response.StatusCode, ex.Message, ex.StackTrace?.ToString())
-        : new ApiErrorResponse(context.Response.StatusCode, "Internal Server Error");
+        var response = env.IsDevelopment()
+            ? new ApiErrorResponse(context.Response.StatusCode, e.Message, e.StackTrace)
+            : new ApiErrorResponse(context.Response.StatusCode, e.Message, "Internal Server error");
 
         var options = new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
         var json = JsonSerializer.Serialize(response, options);
 
         return context.Response.WriteAsync(json);
-    } 
+    }
 }
-
