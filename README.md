@@ -38,6 +38,18 @@ dotnet run
 
 On start the API applies any pending migrations and seeds the catalogue if the table is empty, so there is no separate setup step. The database name and connection string are in `API/appsettings.Development.json`.
 
+### Run it with Docker
+
+The API and its SQL Server come up together, with nothing else installed:
+
+```bash
+cp .env.example .env      # then set SQL_SA_PASSWORD
+docker compose up
+```
+
+The API answers on <http://localhost:8080> (`/api/products`), and on first start it applies the migrations and seeds the catalogue from `Infrastructure/Data/SeedData/products.json`, which ships inside the image.
+
+The database service is provided by the compose stack; run docker compose up to start it.
 
 ## Built with
 

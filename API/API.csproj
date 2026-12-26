@@ -14,4 +14,8 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="..\Infrastructure\Data\SeedData\*.json" Link="SeedData\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

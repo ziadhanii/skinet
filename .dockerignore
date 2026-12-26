@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/node_modules/
+client/
+.git/
+.env
+*.md
+!README.md

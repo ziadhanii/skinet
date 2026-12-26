@@ -10,7 +10,15 @@ public class StoreContextSeed
     {
         if (!context.Products.Any())
         {
-            var productsData = await File.ReadAllTextAsync("../Infrastructure/Data/SeedData/products.json");
+            // The seed files ship next to the app (see API.csproj); the ../ path keeps `dotnet run` from API/ working.
+            var seedPath = Path.Combine(AppContext.BaseDirectory, "SeedData", "products.json");
+            if (!File.Exists(seedPath))
+            {
+                seedPath = Path.Combine("..", "Infrastructure", "Data", "SeedData", "products.json");
+            }
+
+            var productsData = await File.ReadAllTextAsync(seedPath);
+
             var products = JsonSerializer.Deserialize<List<Product>>(productsData);
 
             if (products == null) return;
